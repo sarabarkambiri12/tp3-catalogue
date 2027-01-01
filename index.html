@@ -36,10 +36,18 @@
         <p class="prix">{{ p.prix }} DH</p>
         <p v-if="p.stock > 0">En stock : {{ p.stock }}</p>
         <p v-else>Rupture de stock</p>
+        <button :disabled="p.stock === 0" @click="ajouter(p)">Ajouter au panier</button>
       </article>
     </div>
 
     <p v-if="produitsFiltres.length === 0">Aucun produit ne correspond à ces filtres.</p>
+
+    <section class="panier">
+      <h2>Panier : {{ panier.length }} article(s)</h2>
+      <p>Total : {{ total }} DH</p>
+      <p v-show="total >= 1000">Livraison gratuite !</p>
+      <button @click="vider">Vider le panier</button>
+    </section>
   </main>
 
   <script>
@@ -62,6 +70,7 @@
           categorie: 'toutes',
           enStock: false,
           tri: 'nom',
+          panier: [],
         };
       },
 
@@ -78,6 +87,10 @@
           }
           return liste.sort((a, b) => a.nom.localeCompare(b.nom));
         },
+
+        total() {
+          return this.panier.reduce((somme, p) => somme + p.prix, 0);
+        },
       },
 
       methods: {
@@ -86,6 +99,19 @@
           this.categorie = 'toutes';
           this.enStock = false;
           this.tri = 'nom';
+        },
+
+        ajouter(p) {
+          p.stock--;
+          this.panier.push(p);
+        },
+
+        vider() {
+          // On rend d'abord son stock à chaque produit du panier
+          for (const p of this.panier) {
+            p.stock++;
+          }
+          this.panier = [];
         },
       },
     }).mount('#app');
