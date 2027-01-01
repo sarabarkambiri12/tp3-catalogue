@@ -11,8 +11,21 @@
   <main id="app">
     <h1>{{ titre }}</h1>
 
+    <div class="filtres">
+      <input v-model="recherche" type="search" placeholder="Rechercher" aria-label="Rechercher">
+      <select v-model="categorie" aria-label="Catégorie">
+        <option value="toutes">Toutes les catégories</option>
+        <option value="Informatique">Informatique</option>
+        <option value="Audio">Audio</option>
+        <option value="Accessoires">Accessoires</option>
+      </select>
+      <label><input v-model="enStock" type="checkbox"> En stock uniquement</label>
+    </div>
+
+    <p>{{ produitsFiltres.length }} produit(s) sur {{ produits.length }}</p>
+
     <div class="grille">
-      <article v-for="p in produits" :key="p.id" class="carte" :class="{ rupture: p.stock === 0 }">
+      <article v-for="p in produitsFiltres" :key="p.id" class="carte" :class="{ rupture: p.stock === 0 }">
         <h2>{{ p.nom }}</h2>
         <p>{{ p.categorie }}</p>
         <p class="prix">{{ p.prix }} DH</p>
@@ -20,6 +33,8 @@
         <p v-else>Rupture de stock</p>
       </article>
     </div>
+
+    <p v-if="produitsFiltres.length === 0">Aucun produit ne correspond à ces filtres.</p>
   </main>
 
   <script>
@@ -38,7 +53,20 @@
             { id: 8, nom: 'Câble USB-C', categorie: 'Accessoires', prix: 60, stock: 30 },
             { id: 9, nom: 'Support de téléphone', categorie: 'Accessoires', prix: 90, stock: 0 },
           ],
+          recherche: '',
+          categorie: 'toutes',
+          enStock: false,
         };
+      },
+
+      computed: {
+        produitsFiltres() {
+          const texte = this.recherche.trim().toLowerCase();
+          return this.produits.filter((p) =>
+            p.nom.toLowerCase().includes(texte)
+            && (this.categorie === 'toutes' || p.categorie === this.categorie)
+            && (!this.enStock || p.stock > 0));
+        },
       },
     }).mount('#app');
   </script>
